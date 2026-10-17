@@ -110,15 +110,17 @@ func _on_creature_dropped(
 	if creature == null:
 		return
 
-	var target_slot: SeatSlot = _slots[target_seat_index]
+	var target_slot: SeatSlot = (
+		_slots[target_seat_index]
+	)
 
-	## Кто уже сидел на целевом месте.
+	## Кто уже сидит на целевом месте.
 	var displaced_creature: CreatureData = (
 		target_slot.creature_data
 	)
 
-	## Откуда было взято существо.
-	## -1 означает, что оно пришло из руки.
+	## Откуда перетаскивается существо.
+	## -1 означает, что карточка пришла из руки.
 	var source_seat_index: int = int(
 		drag_data.get(
 			"source_seat_index",
@@ -126,39 +128,118 @@ func _on_creature_dropped(
 		)
 	)
 
-	## Если существо бросили на то же самое место,
+	## Если бросили обратно на то же место,
 	## ничего не меняем.
 	if source_seat_index == target_seat_index:
 		return
 
-	## Ищем, не сидит ли это существо
-	## на другом месте.
+	## Дополнительно проверяем, не сидит ли
+	## это существо уже за столом.
 	var existing_seat_index: int = (
-		_find_creature_seat(creature.id)
+		_find_creature_seat(
+			creature.id
+		)
 	)
 
-	## Освобождаем старое место.
+	## Если source_seat_index по какой-то причине
+	## не передался, используем найденное место.
 	if (
-		existing_seat_index >= 0
-		and existing_seat_index != target_seat_index
+		source_seat_index < 0
+		and existing_seat_index >= 0
 	):
-		_slots[existing_seat_index].clear_slot()
-		_placements[existing_seat_index] = null
+		source_seat_index = (
+			existing_seat_index
+		)
 
-	## Если целевое место было занято другим существом,
-	## возвращаем карточку вытесненного существа в руку.
+	var dragged_from_seat: bool = (
+		source_seat_index >= 0
+		and source_seat_index < _slots.size()
+	)
+
+	## =====================================================
+	## SWAP
+	## =====================================================
+	## Если перетаскиваем сидящего гостя
+	## на место другого сидящего гостя,
+	## они просто меняются местами.
 	if (
-		displaced_creature != null
+		dragged_from_seat
+		and displaced_creature != null
 		and displaced_creature.id != creature.id
 	):
-		_show_card(displaced_creature.id)
+		var source_slot: SeatSlot = (
+			_slots[source_seat_index]
+		)
 
-	## Сажаем новое существо.
-	target_slot.set_creature(creature)
-	_placements[target_seat_index] = creature
+		source_slot.set_creature(
+			displaced_creature
+		)
+
+		_placements[source_seat_index] = (
+			displaced_creature
+		)
+
+		target_slot.set_creature(
+			creature
+		)
+
+		_placements[target_seat_index] = (
+			creature
+		)
+
+		## Обе карточки остаются за столом,
+		## поэтому в руку их не возвращаем.
+		_hide_card(
+			creature.id
+		)
+
+		_hide_card(
+			displaced_creature.id
+		)
+
+		placement_changed.emit()
+		return
+
+	## =====================================================
+	## MOVE TO EMPTY SEAT
+	## =====================================================
+	## Если существо уже сидело,
+	## освобождаем его старое место.
+	if dragged_from_seat:
+		_slots[source_seat_index].clear_slot()
+
+		_placements[source_seat_index] = (
+			null
+		)
+
+	## =====================================================
+	## CARD FROM HAND → OCCUPIED SEAT
+	## =====================================================
+	## Если карточка пришла из руки,
+	## а целевое место занято,
+	## прежний гость возвращается в руку.
+	if (
+		not dragged_from_seat
+		and displaced_creature != null
+		and displaced_creature.id != creature.id
+	):
+		_show_card(
+			displaced_creature.id
+		)
+
+	## Сажаем существо на новое место.
+	target_slot.set_creature(
+		creature
+	)
+
+	_placements[target_seat_index] = (
+		creature
+	)
 
 	## Убираем его карточку из руки.
-	_hide_card(creature.id)
+	_hide_card(
+		creature.id
+	)
 
 	placement_changed.emit()
 
@@ -166,8 +247,12 @@ func _on_creature_dropped(
 func _find_creature_seat(
 	creature_id: StringName
 ) -> int:
-	for index: int in range(_placements.size()):
-		var creature: CreatureData = _placements[index]
+	for index: int in range(
+		_placements.size()
+	):
+		var creature: CreatureData = (
+			_placements[index]
+		)
 
 		if creature == null:
 			continue
@@ -181,20 +266,30 @@ func _find_creature_seat(
 func _hide_card(
 	creature_id: StringName
 ) -> void:
-	if not _cards_by_id.has(creature_id):
+	if not _cards_by_id.has(
+		creature_id
+	):
 		return
 
-	var card: CreatureCard = _cards_by_id[creature_id]
+	var card: CreatureCard = (
+		_cards_by_id[creature_id]
+	)
+
 	card.visible = false
 
 
 func _show_card(
 	creature_id: StringName
 ) -> void:
-	if not _cards_by_id.has(creature_id):
+	if not _cards_by_id.has(
+		creature_id
+	):
 		return
 
-	var card: CreatureCard = _cards_by_id[creature_id]
+	var card: CreatureCard = (
+		_cards_by_id[creature_id]
+	)
+
 	card.visible = true
 
 

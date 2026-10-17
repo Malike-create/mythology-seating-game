@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="mythology_seating_game"
-run/main_scene="uid://et6ddjknbahg"
+run/main_scene="uid://cebotdlgfsqas"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 GameSession="*uid://dukefrmpcj63m"
+SaveManager="*uid://b4h710rm5t8fe"
 
 [display]
 

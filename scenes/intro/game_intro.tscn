@@ -1,0 +1,109 @@
+[gd_scene format=3 uid="uid://277et7fq834j"]
+
+[ext_resource type="Script" uid="uid://dj5ywdexcre1c" path="res://scenes/intro/game_intro.gd" id="1_1r018"]
+
+[node name="GameIntro" type="Control" unique_id=690361900]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_1r018")
+
+[node name="Background" type="ColorRect" parent="." unique_id=164243986]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07058824, 0.07058824, 0.07058824, 1)
+
+[node name="ContentCenter" type="CenterContainer" parent="." unique_id=1446668245]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="IntroVBox" type="VBoxContainer" parent="ContentCenter" unique_id=1490065844]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ContentCenter/IntroVBox" unique_id=2004717745]
+layout_mode = 2
+text = "Истории, которые не хочется забывать"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BodyLabel" type="Label" parent="ContentCenter/IntroVBox" unique_id=737206934]
+layout_mode = 2
+text = "В наших мифах, легендах и сказках живёт множество удивительных существ.
+
+О некоторых из них нам рассказывали бабушки и дедушки, другие постепенно остаются только в старых историях.
+
+Мы хотим снова познакомить с ними — и через игру рассказать о существах, образах и преданиях нашей культуры."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NextButton" type="Button" parent="ContentCenter/IntroVBox" unique_id=1786620106]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+text = "ДАЛЕЕ"
+autowrap_mode = 3
+
+[node name="GameplayIntroVBox" type="VBoxContainer" parent="ContentCenter" unique_id=275035573]
+visible = false
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ContentCenter/GameplayIntroVBox" unique_id=1251888637]
+layout_mode = 2
+text = "Добро пожаловать на пир"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BodyLabel" type="Label" parent="ContentCenter/GameplayIntroVBox" unique_id=1248497570]
+layout_mode = 2
+text = "В разных уголках этого мира хозяева собирают за одним столом мифических существ.
+
+У каждого гостя свой характер, свои отношения с другими и свои особенности.
+
+Рассаживай существ так, чтобы выполнить желание хозяина локации."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NextButton" type="Button" parent="ContentCenter/GameplayIntroVBox" unique_id=523266046]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+text = "ДАЛЕЕ"
+autowrap_mode = 3
+
+[node name="GoalIntroVBox" type="VBoxContainer" parent="ContentCenter" unique_id=419762577]
+visible = false
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ContentCenter/GoalIntroVBox" unique_id=518955378]
+layout_mode = 2
+text = "Найди правильное место для каждого"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BodyLabel" type="Label" parent="ContentCenter/GoalIntroVBox" unique_id=1511729221]
+layout_mode = 2
+text = "Рассаживай гостей так, чтобы хозяин локации был доволен.
+
+Учитывай отношения и способности существ — одна перестановка может изменить настроение всего стола.
+
+Проходи новые пиры, встречай новых персонажей и открывай их истории в Галерее."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NextButton" type="Button" parent="ContentCenter/GoalIntroVBox" unique_id=1640124287]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+text = "НАЧАТЬ ПУТЕШЕСТВИЕ"
+autowrap_mode = 3
