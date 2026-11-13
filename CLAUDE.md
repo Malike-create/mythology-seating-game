@@ -1,100 +1,109 @@
 # CLAUDE.md
 
-Проект: **Mythology Seating Game** (рабочее название питча — *Myth Card Game*).
-Cozy-пазл про рассадку существ из кыргызской и тюркской мифологии. PC / Steam, одиночная игра.
-Движок: **Godot 4.7**, GDScript, рендерер GL Compatibility. Язык общения с командой — русский.
+**Myth Card Game** (working title; Godot project name `mythology_seating_game`).
+A cozy seating puzzle with creatures from Kyrgyz and Turkic mythology. PC / Steam, single-player, premium.
+Engine: **Godot 4.7**, GDScript, GL Compatibility renderer.
 
-## Контекст продукта
-- GDD (`GDD_MVP_v01.docx`) и питч-дек лежат вне репозитория, у команды.
-- Игрок рассаживает существ за столом-локацией. Цель задаёт **Хозяин** локации (гармония, раздор, природа).
-- MVP по плану: 10 существ, 3 локации, 20 уровней, 30–40 фрагментов легенд в «Альбоме».
-- Ближайшая веха: vertical slice (1 локация, финальный арт) к Q2 2027.
-- Образовательная цель: мифология должна быть достоверной. Не выдумывать лор, имена и отношения существ без согласования с командой.
+**Language rule (D-014):** all agent documentation is in English. Answers to the owner are in Russian.
 
-## Реализовано
-Данные в ресурсах, отношения между существами, способности, счастье (линейный и круговой стол), drag-and-drop с обменом местами, эмоции текстом, цели HARMONY и DISCORD, каталог уровней (3 уровня), локации с фонами, портреты, локализация (ru, ky, en, tr), интро с сохранением (`user://save.cfg`).
+## Required reading for every agent
+1. `CLAUDE.md` (this file)
+2. `docs/what_is_done.md` — current state
+3. `docs/decisions_log.md` — accepted decisions; do not violate them without a new entry
+4. `docs/inventory.md` — what exists vs what is needed (mechanics, creatures, balance, locations)
+5. `docs/plan.md` — roadmap
 
-## Не реализовано (есть в GDD)
-- Цель хозяина **NATURE** (в `HostObjectiveEvaluator` только предупреждение).
-- Рука из 4 карточек и колода (сейчас все карточки сразу).
-- Иконки и анимации эмоций (сейчас текст).
-- Альбом (кнопка-заглушка в главном меню), фрагменты легенд, монетки, случайный выбор локаций.
-- Существа из GDD, которых нет в данных: Кумайык, Тулпар, Дөө, Үй Ээси, Убыр.
+## Product context
+- Source priority: **pitch deck > GDD** (D-011). Both live outside the repo with the owner.
+- Player seats mythical creatures at a table in a location. The location **host** sets the goal: Harmony or Discord (D-012).
+- MVP: 10 creatures, 3 locations (Spirit Yurt, Mountain Lake, Sacred Grove), 20 levels, 30–40 legend fragments in the **Mythology Gallery**.
+- Next milestone: vertical slice by Q2 2027 (1 location, final art, Steam page).
+- Educational game: mythology must be accurate. Never invent lore. Source material is in `lore/` (PDF, Russian).
 
-## Структура
+## Approved roster (D-015)
+Alpkarakush (`alpakarakush`), Kumayik, Tulpar, Suu Eesi (`suu_eesi`), Doo, Uy Eesi, Albarsty (`albarsty`), Zheztyrnak (`zheztyrnak`), Ubyr, Azhydaar (`azhydaar`).
+- Categories follow lore, not GDD (D-020): Doo and Zheztyrnak are EVIL.
+- Ids `alpakarakush` and portrait file `zhetyrnak.jpg` stay as they are (D-024).
+- Non-roster creatures `umai_ene`, `ak_ilbirs`, `too_eesi`, `zhelmoguz_kempir` and the 3 existing levels are prototype content: **do not touch** (D-023).
+
+## Scope rules (D-017)
+- Line limits and SRP apply to **our new code**. Existing code is not refactored.
+- Existing code is edited only when our work is inside that piece and there is no way around it; keep the change minimal.
+- Each feature = its own scene + script + branch. Parents only orchestrate and talk via signals.
+
+## Architecture rules for new code
+- Line limits (D-008): orchestrators ≤300, data classes ≤250, feature components ≤200.
+- Components do not know about each other; communication via signals.
+- Visuals are shown via `show_*()` functions (e.g. `show_emotion()`), so animation can be added later (D-009).
+- **Minimum hard-coding (D-018):** no visible text in code or scenes (localization keys only), no balance numbers in code (balance table), no layout numbers in scripts (scenes / Theme).
+- Typed GDScript, tabs for indentation.
+
+## Localization (D-018)
+- Languages: **ru, en, ky**.
+- Translations live in **JSON files** (target: `localization/<lang>.json`, flat keys). Not implemented yet; current state is a Godot CSV with 16 keys.
+- Code uses `tr("key")`. Key patterns: `creature.<id>.name|role|description`, `host.<id>.name|description`, `location.<id>.name|description`, `level.<id>.title`, `ui.<screen>.<element>`.
+- Keys are specified by the owner; texts are written by the human narrative designer (D-016).
+
+## Balance (D-025, D-026, D-027)
+- All roster balance lives in CSV files in `balance/` (not created yet): formula config, creatures, traits, relationship matrix, levels, plus a generated level report.
+- The game reads `balance/` at startup. No `.tres` generation.
+- Balance CSVs contain only ids, keys and numbers (no visible text). Loader accepts `;` and `,`, validates, reports file + line.
+- Balance CSVs are marked "keep file" in Godot import settings (otherwise Godot imports them as translations).
+- Creature abilities are reworked into **lore-based traits visible to the player**, one per creature for the slice.
+- A balance tester (Godot headless, reuses `scripts/domain/`) brute-forces arrangements per level and writes the report.
+
+## Game rules (domain)
+1. `RelationshipCalculator` scores each pair in both directions:
+   category score (GOOD+GOOD 2, NEUTRAL+NEUTRAL 1, EVIL+EVIL 2, GOOD+NEUTRAL 1, NEUTRAL+EVIL 0, GOOD+EVIL −2) + personal modifier. `TOLERATE` zeroes the score before abilities.
+2. Critical conflict: score **before abilities** ≤ −4 (D-003).
+3. `AbilityResolver` applies the neighbour's ability, then the observer's.
+4. `HappinessCalculator.evaluate_table(seats, wrap_around)` builds `TableHappinessResult`; a critical pair is counted once.
+5. `HostObjectiveEvaluator`: Harmony = `required_happiness` + `max_critical_conflicts`; Discord = `maximum_happiness` + `minimum_critical_conflicts` (Discord **requires** critical conflicts, D-021).
+These numbers currently live in code; they move to `balance/` with the balance feature. Neutral creatures may get strong bonds and critical conflicts where lore supports it (D-022).
+
+## Project structure
 ```
-data/            .tres-ресурсы: creatures, hosts, levels (+ level_catalog.tres), locations
-art/             creatures/portraits, locations (jpg)
-localization/    translations.csv (колонки: keys, ru, ky, en, tr)
+balance/         (planned) balance CSVs + level report
+data/            prototype .tres: creatures, hosts, levels (+ level_catalog.tres), locations
+art/             creatures/portraits, locations (jpg, AI placeholders)
+localization/    translations.csv (current) -> <lang>.json (planned)
+lore/            approved lore texts (PDF, Russian)
+docs/            agent docs (English)
 scenes/          startup, intro, main_menu, level_select, gameplay, tests
 scripts/
-  core/          autoload: GameSession (выбранный уровень), SaveManager (intro_seen)
-  data/          Resource-классы: CreatureData, CreatureRelationData, AbilityData,
-                 HostData, LevelData, LevelCatalog, LocationData
-  domain/        чистая логика без сцен (см. ниже)
+  core/          autoloads: GameSession (selected level), SaveManager (intro_seen)
+  data/          Resource classes
+  domain/        pure game logic, no scene dependencies
   gameplay/      GameplayController, LevelSceneBuilder, PlacementController, SeatSlot, CreatureCard
-  ui/            контроллеры меню и выбора уровня
-  tests/         скрипты ручных тест-сцен
+  ui/            menu and level select controllers
+  tests/         manual test scene scripts
 ```
+Scene flow: `startup` → `game_intro` (first run) → `main_menu` → `level_select` → `gameplay`.
 
-Поток сцен: `startup` → (`game_intro`, если не было) → `main_menu` → `level_select` → `gameplay`.
+## Agents
+Agent definitions live only on the owner's PC (`.claude/agents/`, excluded via `.git/info/exclude`) and are never committed.
+- Roles: developer, director, critic, game-designer, ui-ux-designer. Narrative designer is a **human**: agents write task briefs, the owner hands them over (D-016).
+- One component at a time. Commits go to branch `dev`. End with a structured handoff.
+- **An agent edits only its assigned files** (D-005).
+- Critic only finds problems, never fixes. Before review it runs the project: `"$GODOT_PATH" --headless --path . --quit`, looking for SCRIPT/PARSE ERROR (D-007).
+- Argue with concrete facts (file, line, number). Every output ends with a concrete action or question.
+- Each agent may spawn at most 2 child agents.
+- Simple tasks skip the chain: direct command to Developer; Developer may fix obvious grammar errors in content files (D-010).
 
-## Домен (scripts/domain)
-Считает счастье стола независимо от UI:
-1. `RelationshipCalculator` оценивает каждую пару в двух направлениях отдельно.
-   Счёт = категория (GOOD+GOOD=2, NEUTRAL+NEUTRAL=1, EVIL+EVIL=2, GOOD+NEUTRAL=1, NEUTRAL+EVIL=0, GOOD+EVIL=−2)
-   + модификатор личного отношения. `TOLERATE` обнуляет счёт до способностей.
-2. Критический конфликт: счёт **до способностей** ≤ −4 (`CRITICAL_CONFLICT_THRESHOLD`).
-3. `AbilityResolver` применяет способность соседа, затем собственную способность наблюдателя.
-4. `HappinessCalculator.evaluate_table(seats, wrap_around)` собирает `TableHappinessResult`.
-   Критическая пара считается один раз, даже если конфликт с обеих сторон.
-5. `HostObjectiveEvaluator` проверяет цель уровня по `HostData.ObjectiveType`.
-
-Условия победы лежат в `LevelData`: Harmony — `required_happiness`, `max_critical_conflicts`;
-Discord — `maximum_happiness`, `minimum_critical_conflicts`.
-
-## Соглашения
-- Внутренние ID (`StringName`, snake_case: `umai_ene`) не переводятся и не меняются. На них ссылаются отношения и уровни.
-- Видимый текст не хранить в ресурсах и коде, только ключи локализации (`creature.<id>.name`, `host.<id>.name`, `location.<id>.name`).
-  Новые ключи добавлять в `localization/translations.csv` сразу для всех 4 языков.
-- Контент добавлять данными (`.tres`), а не кодом. Новый уровень нужно прописать в `data/levels/level_catalog.tres`.
-- Типизированный GDScript: типы переменных, параметров и возвращаемых значений.
-- Табы для отступов (стиль Godot). Комментарии в проекте на русском; стиль новых комментариев как в соседнем коде.
-- Логику счастья и целей держать в `domain/` без зависимостей от сцен, чтобы её можно было тестировать.
-- Файлы `.uid` и `.import` коммитить вместе с исходниками.
-
-## Запуск и тесты
-- Открыть папку проекта в Godot 4.7 и запустить F5 (главная сцена задана в `project.godot`).
-- Автотестов нет, только тест-сцены в `scenes/tests/`: `HappinessTest.tscn`, `HostObjectiveTest.tscn`, `drag_drop_test.tscn`. Запускать через F6.
-- Проверять не только консоль, но и поведение в игре: перетаскивание, обмен, окно результата, смену языка.
-
-## Правила работы агентов
-Агенты лежат в `.claude/agents/`: `developer`, `director`, `critic`, `game-designer`, `narrative-designer`, `ui-ux-designer`.
-
-- Каждый агент перед работой читает `CLAUDE.md`, `docs/what_is_done.md`, `docs/decisions_log.md`.
-- Один компонент за раз. Коммиты в ветку `dev`. В конце структурированный handoff (формат в файле агента).
-- **Агент трогает только назначенные ему файлы.** Правки в чужих файлах ломали рабочий функционал. Нужна правка чужого файла: пишешь в handoff, что и кому.
-- Критик только находит проблемы и сам ничего не чинит. Перед ревью он запускает проект в Godot (`$GODOT_PATH --headless --path . --quit`) и ищет SCRIPT/PARSE ERROR.
-- Спорить конкретными аргументами (файл, строка, число), без философии. Каждый вывод заканчивается конкретным действием или вопросом.
-- Каждый агент может вызвать не более 2 дочерних агентов.
-- Для простых задач полная цепочка не нужна: если материалы ясны, Разработчику даётся прямая команда. Очевидные грамматические ошибки в контент-файлах Разработчик правит сам.
-
-| Агент | Может менять |
+| Agent | May edit |
 |---|---|
-| developer | `scripts/**`, `scenes/**` (логика, сигналы) |
+| developer | `scripts/**`, `scenes/**` (logic, signals), loaders and tools |
 | director | `CLAUDE.md`, `README.md`, `docs/**` |
-| critic | ничего (только чтение и запуск) |
-| game-designer | `data/creatures`, `data/hosts`, `data/levels`, `docs/balance.md` |
-| narrative-designer | `localization/translations.csv`, `docs/lore/**` |
-| ui-ux-designer | `docs/ui/**`, раскладка и темы в `.tscn` (без узлов, на которые ссылаются скрипты) |
+| critic | nothing (read and run only) |
+| game-designer | `balance/**` (once created), `docs/balance.md` |
+| ui-ux-designer | `docs/ui/**`, layout and Theme in `.tscn` (never nodes referenced by scripts) |
 
-### Архитектура кода
-- SRP: у каждой фичи свои `.tscn` и `.gd`. Родительские сцены только оркестрируют и общаются сигналами.
-- Компоненты друг о друге не знают, связь только через сигналы.
-- Лимиты строк: оркестраторы ≤300, классы данных ≤250, компоненты фич ≤200. Сейчас `gameplay_controller.gd` около 1250 строк, его нужно разбить.
-- Показ визуала только через функции вида `show_*()` (например `show_stamp()`, `show_emotion()`), чтобы позже добавить анимацию.
+## Run and test
+- Open the project folder in Godot 4.7, press F5.
+- **Godot path is not configured on the owner's PC yet** (`GODOT_PATH` unset). Without it the Critic cannot run the project and must say so.
+- No automated tests. Manual test scenes in `scenes/tests/` (`HappinessTest.tscn`, `HostObjectiveTest.tscn`, `drag_drop_test.tscn`), run with F6.
 
-## Известные неточности
-- В репозитории есть дубли `relationship_test.gd` (в `data/creatures/` и `scenes/tests/`, плюс `scripts/tests/`). Это следы экспериментов, не трогать без запроса.
-- Имя существа пишется по-разному: `zheztyrnak` в данных и `zhetyrnak.jpg` в портретах. Сверять при работе с этим существом.
-- Расхождения в планах, которые ещё не решены командой: цена ($3–5 в GDD и $9.99–14.99 в питче), набор языков MVP, название игры.
+## Known issues (existing code, not ours to fix unless we work there)
+- `gameplay_controller.gd` ~1250 lines; `level_select_controller.gd` 324; `placement_controller.gd` 301.
+- 25 hard-coded visible strings in `.gd`, 27 in `.tscn`.
+- `relationship_test.gd` duplicated in three folders.
