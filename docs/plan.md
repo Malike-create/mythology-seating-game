@@ -9,9 +9,9 @@ Inputs: `docs/inventory.md` (gaps), `docs/decisions_log.md` (decisions), pitch d
 - Pitch schedule: prototype Q4 2026 (now) → vertical slice Q1–Q2 2027 → content Q3 2027 → release Q4 2027.
 
 ## Stage 0 — Process setup
-1. Configure `GODOT_PATH` on the owner's PC. Owner.
+1. ~~Configure Godot on the owner's PC~~ — done (4.7.2 Mono, `D:/Godot/`).
 2. Push branch `dev`. Owner decides when.
-3. Narrative brief: align GDD creature descriptions with `lore/` (list in `inventory.md` §2.4), request Suu Eesi lore. Director writes, owner hands over.
+3. Narrative brief 01 — written (`docs/briefs/narrative_01_creatures.md`), owner hands it over.
 
 ## Stage 1 — Foundations (new code, each its own feature branch)
 Order is open; each item needs a spec agreed with the owner before coding.
@@ -19,11 +19,13 @@ Order is open; each item needs a spec agreed with the owner before coding.
 2. **JSON localization** (D-018). `localization/ru|en|ky.json`, loader registering translations in `TranslationServer`, language setting saved. Migrate the 16 existing keys; old hard-coded strings stay until we work in those screens (D-017).
 
 ## Stage 2 — Roster content (game-designer + human narrative designer)
-1. Traits for 10 creatures from lore (D-025), one per creature; list which seat properties they need (edge, next to host, etc.).
-2. Relationship matrix for the 10 (45 pairs) from lore (D-022).
-3. Add Kumayik, Tulpar, Doo, Uy Eesi, Ubyr; set Zheztyrnak to EVIL (D-020).
+1. ~~Balance table v1: traits, relationship matrix, draft levels~~ — drafted; revision per D-028..D-034 in progress.
+2. ~~Resolve transliteration of `kumayik` / `uy_eesi`~~ — `kumaiyk` / `ui_eesi` (D-035).
+3. Narrative answers to brief 01 → fill gaps (Suu Eesi, enemies/friends for Zheztyrnak, Uy Eesi, Ubyr).
 4. Sacred Grove location data.
-5. Verify every roster level with the tester.
+5. Verify every roster level with the tester (after the loader + tester feature).
+6. Open item P1 (D-030): `hate` attitude together with a `yurt_01` rework.
+No creature tags for now (D-029).
 
 ## Stage 3 — Vertical slice
 1. Engine support for traits and seat properties needed by Stage 2.1.
@@ -43,6 +45,6 @@ Native-speaker check (ky), QA, Steam build (`export_presets.cfg` exists), releas
 Hand of 4 cards, coins, night locations, random location order. Revisit after the slice.
 
 ## Next actions
-1. Owner: set `GODOT_PATH`.
-2. Owner: choose the first Stage 1 feature (balance or localization); Director drafts its spec.
-3. Director: narrative brief on GDD-vs-lore discrepancies.
+1. Game designer: apply D-028..D-034 to `balance/**` and `docs/balance.md`, recalculate levels, propose `yurt_01` variants for P1.
+2. Owner: hand brief 01 to the narrative designer.
+3. Owner: choose the first Stage 1 feature (balance loader + tester, or JSON localization); Director drafts its spec.

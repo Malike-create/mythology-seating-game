@@ -1,0 +1,4 @@
+id,order,title_key,location,host,seat_count,wrap_around,creatures,required_happiness,max_critical_conflicts,maximum_happiness,minimum_critical_conflicts,status
+yurt_01,1,level.yurt_01.title,spirit_yurt,harmony_spirit,4,0,alpakarakush|tulpar|ui_eesi|albarsty,4,0,,,unverified
+yurt_02,2,level.yurt_02.title,spirit_yurt,harmony_spirit,5,0,kumaiyk|tulpar|ui_eesi|doo|zheztyrnak,8,0,,,unverified
+yurt_03,3,level.yurt_03.title,spirit_yurt,discord_spirit,5,0,albarsty|tulpar|kumaiyk|azhydaar|ubyr,,,0,2,unverified

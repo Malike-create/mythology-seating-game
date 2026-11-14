@@ -1,0 +1,11 @@
+id,mechanic,target,good,neutral,evil,amount,name_key,description_key,status
+alpakarakush_protector,category_modifier,neighbors,1,0,0,,trait.alpakarakush_protector.name,trait.alpakarakush_protector.description,draft
+kumaiyk_gaze,category_modifier,neighbors,0,0,-1,,trait.kumaiyk_gaze.name,trait.kumaiyk_gaze.description,draft
+tulpar_three_worlds,ignore_category_penalty,self,,,,,trait.tulpar_three_worlds.name,trait.tulpar_three_worlds.description,draft
+suu_eesi_placeholder,category_modifier,neighbors,0,1,0,,trait.suu_eesi_placeholder.name,trait.suu_eesi_placeholder.description,needs_review
+doo_carefree,soften_negative,self,,,,1,trait.doo_carefree.name,trait.doo_carefree.description,draft
+ui_eesi_hearth,category_modifier,neighbors,1,1,-1,,trait.ui_eesi_hearth.name,trait.ui_eesi_hearth.description,draft
+albarsty_night_rider,category_modifier,neighbors,-1,0,0,,trait.albarsty_night_rider.name,trait.albarsty_night_rider.description,draft
+zheztyrnak_at_the_fire,ignore_category_penalty,self,,,,,trait.zheztyrnak_at_the_fire.name,trait.zheztyrnak_at_the_fire.description,draft
+ubyr_hidden,ignore_category_penalty,neighbors,,,,,trait.ubyr_hidden.name,trait.ubyr_hidden.description,draft
+azhydaar_tribute,category_modifier,neighbors,-1,-1,-1,,trait.azhydaar_tribute.name,trait.azhydaar_tribute.description,draft

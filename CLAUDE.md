@@ -21,7 +21,8 @@ Engine: **Godot 4.7**, GDScript, GL Compatibility renderer.
 - Educational game: mythology must be accurate. Never invent lore. Source material is in `lore/` (PDF, Russian).
 
 ## Approved roster (D-015)
-Alpkarakush (`alpakarakush`), Kumayik, Tulpar, Suu Eesi (`suu_eesi`), Doo, Uy Eesi, Albarsty (`albarsty`), Zheztyrnak (`zheztyrnak`), Ubyr, Azhydaar (`azhydaar`).
+Alpkarakush (`alpakarakush`), Kumaiyk (`kumaiyk`), Tulpar (`tulpar`), Suu Eesi (`suu_eesi`), Doo (`doo`), Ui Eesi (`ui_eesi`), Albarsty (`albarsty`), Zheztyrnak (`zheztyrnak`), Ubyr (`ubyr`), Azhydaar (`azhydaar`).
+- **Id transliteration (D-035):** lowercase ASCII, words joined by `_`; ж→zh, й→i, ы→y, э→e, ө→o, ү→u, ң→ng, х→kh, ч→ch, ш→sh, ц→ts, ю→yu, я→ya, ъ/ь dropped, other letters one-to-one. Derive ids of new creatures with this rule. `alpakarakush` is the only legacy exception.
 - Categories follow lore, not GDD (D-020): Doo and Zheztyrnak are EVIL.
 - Ids `alpakarakush` and portrait file `zhetyrnak.jpg` stay as they are (D-024).
 - Non-roster creatures `umai_ene`, `ak_ilbirs`, `too_eesi`, `zhelmoguz_kempir` and the 3 existing levels are prototype content: **do not touch** (D-023).

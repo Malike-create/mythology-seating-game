@@ -1,0 +1,11 @@
+id,category,trait,name_key,role_key,description_key,portrait,status
+alpakarakush,good,alpakarakush_protector,creature.alpakarakush.name,creature.alpakarakush.role,creature.alpakarakush.description,res://art/creatures/portraits/alpakarakush.jpg,approved
+kumaiyk,good,kumaiyk_gaze,creature.kumaiyk.name,creature.kumaiyk.role,creature.kumaiyk.description,,proposed
+tulpar,good,tulpar_three_worlds,creature.tulpar.name,creature.tulpar.role,creature.tulpar.description,,proposed
+suu_eesi,neutral,suu_eesi_placeholder,creature.suu_eesi.name,creature.suu_eesi.role,creature.suu_eesi.description,res://art/creatures/portraits/suu_eesi.jpg,needs_review
+doo,evil,doo_carefree,creature.doo.name,creature.doo.role,creature.doo.description,,proposed
+ui_eesi,neutral,ui_eesi_hearth,creature.ui_eesi.name,creature.ui_eesi.role,creature.ui_eesi.description,,proposed
+albarsty,evil,albarsty_night_rider,creature.albarsty.name,creature.albarsty.role,creature.albarsty.description,res://art/creatures/portraits/albarsty.jpg,approved
+zheztyrnak,evil,zheztyrnak_at_the_fire,creature.zheztyrnak.name,creature.zheztyrnak.role,creature.zheztyrnak.description,res://art/creatures/portraits/zhetyrnak.jpg,approved
+ubyr,evil,ubyr_hidden,creature.ubyr.name,creature.ubyr.role,creature.ubyr.description,,proposed
+azhydaar,evil,azhydaar_tribute,creature.azhydaar.name,creature.azhydaar.role,creature.azhydaar.description,res://art/creatures/portraits/azhydaar.jpg,approved

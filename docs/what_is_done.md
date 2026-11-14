@@ -25,6 +25,9 @@ Full gap analysis: `docs/inventory.md`.
 | Manual test scenes | Present, no automated tests | `scenes/tests/`, `scripts/tests/` |
 | Approved lore | 9 of 10 creatures (no Suu Eesi) | `lore/` |
 | Project docs | Done | `CLAUDE.md`, `docs/` |
+| Godot on owner's PC | Configured: 4.7.2 Mono, `D:/Godot/`; project runs headless without errors | `CLAUDE.md` "Run and test" |
+| Balance table v1 (data only) | Draft, under revision per D-028..D-034; not committed; no loader yet | `balance/*.csv`, `docs/balance.md` |
+| Narrative brief 01 | Written, to be handed over by owner | `docs/briefs/narrative_01_creatures.md` |
 
 ## Not started
-Balance table + loader + tester (D-027), JSON localization (D-018), lore-based traits (D-025), 5 missing roster creatures, Sacred Grove location data, emotion icons, Mythology Gallery and legend fragments, roster levels.
+Balance loader + tester (D-027), JSON localization (D-018), engine support for traits (D-025), 5 missing roster creatures in the game, Sacred Grove location data, emotion icons, Mythology Gallery and legend fragments, roster levels in the game.

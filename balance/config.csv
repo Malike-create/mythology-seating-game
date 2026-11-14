@@ -1,0 +1,17 @@
+key,value
+category_score.good.good,2
+category_score.good.neutral,1
+category_score.good.evil,-2
+category_score.neutral.good,1
+category_score.neutral.neutral,1
+category_score.neutral.evil,0
+category_score.evil.good,-2
+category_score.evil.neutral,0
+category_score.evil.evil,2
+attitude.like,1
+attitude.dislike,-2
+attitude.tolerate,0
+critical.threshold,-4
+emotion.happy_min,3
+emotion.content_min,1
+emotion.neutral_min,0
