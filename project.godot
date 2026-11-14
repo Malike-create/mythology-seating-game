@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 GameSession="*uid://dukefrmpcj63m"
 SaveManager="*uid://b4h710rm5t8fe"
+BalanceDB="*res://scripts/balance/balance_database.gd"
 
 [display]
 
