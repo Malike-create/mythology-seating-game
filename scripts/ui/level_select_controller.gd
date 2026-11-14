@@ -147,12 +147,7 @@ func _build_level_buttons() -> void:
 	for child: Node in levels_container.get_children():
 		child.queue_free()
 
-	for index: int in range(
-		LEVEL_CATALOG.get_level_count()
-	):
-		var level: LevelData = (
-			LEVEL_CATALOG.get_level_by_index(index)
-		)
+	for level: LevelData in CombinedLevelList.get_levels():
 
 		if level == null:
 			continue

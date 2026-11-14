@@ -17,6 +17,8 @@ var row_lines: PackedInt32Array = PackedInt32Array()
 var errors: PackedStringArray = PackedStringArray()
 ## False when the file is missing or has no header line.
 var is_readable: bool = false
+## True after begin(): readable and every required column present.
+var is_usable: bool = false
 
 var _id_regex: RegEx = RegEx.create_from_string("^[a-z][a-z0-9_]*$")
 var _key_regex: RegEx = RegEx.create_from_string("^[a-z][a-z0-9_.]*$")
@@ -54,18 +56,19 @@ func read(path: String, label: String) -> bool:
 	return true
 
 
-## Reports missing and unknown columns. Returns false if a column is missing
-## (rows are then not parsed, to avoid one error per row).
-func require_columns(expected: PackedStringArray) -> bool:
-	var complete: bool = true
-	for column: String in expected:
+## Parser entry guard: reports missing/unknown columns. False if the file is
+## unreadable or a column is missing (rows are then not parsed and the loader
+## skips the files that depend on this one).
+func begin(expected: PackedStringArray) -> bool:
+	is_usable = is_readable
+	for column: String in expected if is_readable else PackedStringArray():
 		if not columns.has(column):
 			add_error(header_line, "missing column '%s'" % column)
-			complete = false
+			is_usable = false
 	for column: String in columns:
 		if not expected.has(column):
 			add_error(header_line, "unknown column '%s'" % column)
-	return complete
+	return is_usable
 
 
 func add_error(line: int, message: String) -> void:

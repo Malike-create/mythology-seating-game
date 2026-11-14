@@ -27,9 +27,9 @@ func parse(
 ) -> Array[LevelData]:
 	var levels: Array[LevelData] = []
 	level_statuses.clear()
-	if not reader.is_readable or not reader.require_columns(COLUMNS):
+	if not reader.begin(COLUMNS):
 		return levels
-	var id_lines: Dictionary[String, int] = {}
+	var ids: BalanceIdRegistry = BalanceIdRegistry.new()
 	var order_lines: Dictionary[int, int] = {}
 	var orders: Dictionary[StringName, int] = {}
 	for row: int in reader.rows.size():
@@ -59,10 +59,8 @@ func parse(
 				order_lines[order] = reader.row_lines[row]
 		if id == "":
 			continue
-		if id_lines.has(id):
-			reader.row_error(row, "duplicate level id '%s' (first on line %d)" % [id, id_lines[id]])
+		if not ids.register(reader, row, id, "level id"):
 			continue
-		id_lines[id] = reader.row_lines[row]
 		orders[level.id] = order if order != null else 0
 		level_statuses[id] = StringName(status)
 		levels.append(level)

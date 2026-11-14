@@ -5,8 +5,8 @@ extends RefCounted
 var _relationship_calculator: RelationshipCalculator
 
 
-func _init() -> void:
-	_relationship_calculator = RelationshipCalculator.new()
+func _init(config: BalanceConfig = null) -> void:
+	_relationship_calculator = RelationshipCalculator.new(config)
 
 
 ## Рассчитывает счастье всех существ за столом.

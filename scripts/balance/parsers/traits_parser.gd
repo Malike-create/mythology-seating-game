@@ -13,9 +13,9 @@ const STATUSES: PackedStringArray = ["draft", "approved", "needs_review"]
 
 func parse(reader: BalanceCsvReader) -> Dictionary[String, TraitData]:
 	var traits: Dictionary[String, TraitData] = {}
-	if not reader.is_readable or not reader.require_columns(COLUMNS):
+	if not reader.begin(COLUMNS):
 		return traits
-	var id_lines: Dictionary[String, int] = {}
+	var ids: BalanceIdRegistry = BalanceIdRegistry.new()
 	for row: int in reader.rows.size():
 		var id: String = reader.get_id(row, "id", true)
 		var data: TraitData = TraitData.new()
@@ -34,10 +34,8 @@ func parse(reader: BalanceCsvReader) -> Dictionary[String, TraitData]:
 				reader.row_error(row, "mechanic 'soften_negative' supports only target 'self'")
 		if id == "":
 			continue
-		if id_lines.has(id):
-			reader.row_error(row, "duplicate trait id '%s' (first on line %d)" % [id, id_lines[id]])
+		if not ids.register(reader, row, id, "trait id"):
 			continue
-		id_lines[id] = reader.row_lines[row]
 		traits[id] = data
 	return traits
 

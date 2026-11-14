@@ -13,12 +13,13 @@ const STATUSES: PackedStringArray = ["approved", "proposed", "needs_review"]
 
 func parse(
 	reader: BalanceCsvReader,
-	traits: Dictionary[String, TraitData]
+	traits: Dictionary[String, TraitData],
+	check_traits: bool = true
 ) -> Dictionary[String, RosterCreatureData]:
 	var creatures: Dictionary[String, RosterCreatureData] = {}
-	if not reader.is_readable or not reader.require_columns(COLUMNS):
+	if not reader.begin(COLUMNS):
 		return creatures
-	var id_lines: Dictionary[String, int] = {}
+	var ids: BalanceIdRegistry = BalanceIdRegistry.new()
 	var trait_users: Dictionary[String, String] = {}
 	for row: int in reader.rows.size():
 		var id: String = reader.get_id(row, "id", true)
@@ -32,14 +33,13 @@ func parse(
 		creature.role_key = StringName(reader.get_key(row, "role_key", true))
 		creature.description_key = StringName(reader.get_key(row, "description_key", true))
 		creature.status = StringName(reader.get_enum(row, "status", STATUSES, true))
-		_assign_trait(reader, row, creature, traits, trait_users)
+		if check_traits:
+			_assign_trait(reader, row, creature, traits, trait_users)
 		_assign_portrait(reader, row, creature)
 		if id == "":
 			continue
-		if id_lines.has(id):
-			reader.row_error(row, "duplicate creature id '%s' (first on line %d)" % [id, id_lines[id]])
+		if not ids.register(reader, row, id, "creature id"):
 			continue
-		id_lines[id] = reader.row_lines[row]
 		creatures[id] = creature
 	return creatures
 

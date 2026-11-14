@@ -148,7 +148,7 @@ func _ready() -> void:
 			level_data.id
 		)
 
-	_happiness_calculator = HappinessCalculator.new()
+	_happiness_calculator = HappinessCalculator.new(BalanceDB.get_config())
 	_objective_evaluator = HostObjectiveEvaluator.new()
 
 	if not _validate_dependencies():
@@ -1125,7 +1125,7 @@ func _get_next_level() -> LevelData:
 	if level_data == null:
 		return null
 
-	return LEVEL_CATALOG.get_next_level(
+	return CombinedLevelList.get_next_level(
 		level_data
 	)
 

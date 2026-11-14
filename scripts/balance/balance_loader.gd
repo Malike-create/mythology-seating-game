@@ -11,36 +11,44 @@ const TRAITS_FILE: String = "traits.csv"
 const CREATURES_FILE: String = "creatures.csv"
 const RELATIONSHIPS_FILE: String = "relationships.csv"
 const LEVELS_FILE: String = "levels.csv"
-
-
 ## `balance_dir` may be a res:// path or an absolute OS path.
+## A file that fails structurally (missing, empty, bad header) makes the files
+## that depend on it unverifiable: they are skipped with one summary line
+## instead of producing a cascade of follow-up errors.
 func load_balance(balance_dir: String = DEFAULT_DIR) -> BalanceLoadResult:
 	var directory: String = balance_dir.replace("\\", "/")
 	var result: BalanceLoadResult = BalanceLoadResult.new()
 	result.balance_dir = directory
+	var readers: Array[BalanceCsvReader] = []
 
-	var config_reader: BalanceCsvReader = _read(directory, CONFIG_FILE)
+	var config_reader: BalanceCsvReader = _read(directory, CONFIG_FILE, readers)
 	result.config = BalanceConfigParser.new().parse(config_reader)
 
-	var traits_reader: BalanceCsvReader = _read(directory, TRAITS_FILE)
+	var traits_reader: BalanceCsvReader = _read(directory, TRAITS_FILE, readers)
 	result.traits = BalanceTraitsParser.new().parse(traits_reader)
 
-	var creatures_reader: BalanceCsvReader = _read(directory, CREATURES_FILE)
-	result.creatures = BalanceCreaturesParser.new().parse(creatures_reader, result.traits)
+	var creatures_reader: BalanceCsvReader = _read(directory, CREATURES_FILE, readers)
+	result.creatures = BalanceCreaturesParser.new().parse(
+		creatures_reader, result.traits, traits_reader.is_usable
+	)
 
-	var relationships_reader: BalanceCsvReader = _read(directory, RELATIONSHIPS_FILE)
-	BalanceRelationshipsParser.new().parse(relationships_reader, result.creatures, result.config)
+	var skipped: PackedStringArray = PackedStringArray()
+	if not traits_reader.is_usable:
+		skipped.append("trait cross-checks in " + CREATURES_FILE)
+	if creatures_reader.is_usable:
+		var relationships_reader: BalanceCsvReader = _read(directory, RELATIONSHIPS_FILE, readers)
+		BalanceRelationshipsParser.new().parse(relationships_reader, result.creatures, result.config)
+		var levels_reader: BalanceCsvReader = _read(directory, LEVELS_FILE, readers)
+		var levels_parser: BalanceLevelsParser = BalanceLevelsParser.new()
+		result.levels = levels_parser.parse(levels_reader, result.creatures)
+		result.level_statuses = levels_parser.level_statuses
+	else:
+		skipped.append_array([RELATIONSHIPS_FILE, LEVELS_FILE])
 
-	var levels_reader: BalanceCsvReader = _read(directory, LEVELS_FILE)
-	var levels_parser: BalanceLevelsParser = BalanceLevelsParser.new()
-	result.levels = levels_parser.parse(levels_reader, result.creatures)
-	result.level_statuses = levels_parser.level_statuses
-
-	for reader: BalanceCsvReader in [
-		config_reader, traits_reader, creatures_reader,
-		relationships_reader, levels_reader,
-	]:
+	for reader: BalanceCsvReader in readers:
 		result.errors.append_array(_sorted_by_line(reader.errors))
+	if not skipped.is_empty():
+		result.errors.append("balance: skipped %s because an upstream file has structural errors" % ", ".join(skipped))
 	return result
 
 
@@ -57,7 +65,8 @@ func _sorted_by_line(errors: PackedStringArray) -> PackedStringArray:
 	return sorted
 
 
-func _read(directory: String, file_name: String) -> BalanceCsvReader:
+func _read(directory: String, file_name: String, readers: Array[BalanceCsvReader]) -> BalanceCsvReader:
 	var reader: BalanceCsvReader = BalanceCsvReader.new()
 	reader.read(directory.path_join(file_name), file_name)
+	readers.append(reader)
 	return reader

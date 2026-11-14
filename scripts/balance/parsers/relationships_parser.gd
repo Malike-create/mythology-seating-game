@@ -15,7 +15,7 @@ func parse(
 ) -> void:
 	if not reader.is_readable or not _check_header(reader, creatures):
 		return
-	var row_lines: Dictionary[String, int] = {}
+	var rows_seen: BalanceIdRegistry = BalanceIdRegistry.new()
 	for row: int in reader.rows.size():
 		var observer_id: String = reader.get_id(row, OBSERVER_COLUMN, true)
 		if observer_id == "":
@@ -23,13 +23,11 @@ func parse(
 		if not creatures.has(observer_id):
 			reader.row_error(row, "observer '%s' is not a creature in creatures.csv" % observer_id)
 			continue
-		if row_lines.has(observer_id):
-			reader.row_error(row, "duplicate row for '%s' (first on line %d)" % [observer_id, row_lines[observer_id]])
+		if not rows_seen.register(reader, row, observer_id, "row for"):
 			continue
-		row_lines[observer_id] = reader.row_lines[row]
 		_read_row(reader, row, creatures[observer_id], creatures, config)
 	for id: String in creatures:
-		if not row_lines.has(id):
+		if not rows_seen.has(id):
 			reader.add_error(BalanceCsvReader.LINE_FILE, "creature '%s' has no row" % id)
 
 

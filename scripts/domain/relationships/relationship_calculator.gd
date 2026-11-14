@@ -2,14 +2,16 @@ class_name RelationshipCalculator
 extends RefCounted
 
 
-const CRITICAL_CONFLICT_THRESHOLD: int = -4
-
-
 var _ability_resolver: AbilityResolver
+var _trait_resolver: TraitResolver
+var _config: BalanceConfig
 
 
-func _init() -> void:
+## Without a config the numbers are today's hard-coded ones.
+func _init(config: BalanceConfig = null) -> void:
 	_ability_resolver = AbilityResolver.new()
+	_trait_resolver = TraitResolver.new()
+	_config = config if config != null else BalanceConfig.defaults()
 
 
 ## Рассчитывает отношения сразу в двух направлениях:
@@ -59,7 +61,7 @@ func _calculate_direction(
 	)
 
 	# 1. Базовое отношение категорий.
-	result.category_score = _get_category_score(
+	result.category_score = _config.get_category_score(
 		observer.category,
 		neighbor.category
 	)
@@ -80,7 +82,7 @@ func _calculate_direction(
 		#
 		# Итог до способностей становится нейтральным.
 		result.relationship_modifier = 0
-		result.score_before_abilities = 0
+		result.score_before_abilities = _config.attitude_tolerate
 
 	elif personal_relation != null:
 		result.relationship_modifier = personal_relation.modifier
@@ -100,7 +102,7 @@ func _calculate_direction(
 	# ДО способностей.
 	result.is_critical = (
 		result.score_before_abilities
-		<= CRITICAL_CONFLICT_THRESHOLD
+		<= _config.critical_threshold
 	)
 
 	# 4. До применения способностей final_score такой же.
@@ -112,6 +114,7 @@ func _calculate_direction(
 		neighbor,
 		result
 	)
+	_trait_resolver.apply(observer, neighbor, result)
 
 	return result
 
@@ -129,58 +132,3 @@ func _find_relation(
 			return relation
 
 	return null
-
-
-## Базовая таблица категорий.
-func _get_category_score(
-	first_category: int,
-	second_category: int
-) -> int:
-	# Одинаковые категории.
-	if first_category == second_category:
-		match first_category:
-			CreatureData.Category.GOOD:
-				return 2
-
-			CreatureData.Category.NEUTRAL:
-				return 1
-
-			CreatureData.Category.EVIL:
-				return 2
-
-	# GOOD + NEUTRAL
-	if (
-		(first_category == CreatureData.Category.GOOD
-		and second_category == CreatureData.Category.NEUTRAL)
-		or
-		(first_category == CreatureData.Category.NEUTRAL
-		and second_category == CreatureData.Category.GOOD)
-	):
-		return 1
-
-	# NEUTRAL + EVIL
-	if (
-		(first_category == CreatureData.Category.NEUTRAL
-		and second_category == CreatureData.Category.EVIL)
-		or
-		(first_category == CreatureData.Category.EVIL
-		and second_category == CreatureData.Category.NEUTRAL)
-	):
-		return 0
-
-	# GOOD + EVIL
-	if (
-		(first_category == CreatureData.Category.GOOD
-		and second_category == CreatureData.Category.EVIL)
-		or
-		(first_category == CreatureData.Category.EVIL
-		and second_category == CreatureData.Category.GOOD)
-	):
-		return -2
-
-	push_warning(
-		"Unknown category combination: %s / %s"
-		% [first_category, second_category]
-	)
-
-	return 0

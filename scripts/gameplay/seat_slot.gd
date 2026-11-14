@@ -186,13 +186,15 @@ func _get_status_text(
 	if result.has_critical_neighbor:
 		return "CRITICAL!"
 
-	if result.total_score >= 3:
+	var config: BalanceConfig = BalanceDB.get_config()
+
+	if result.total_score >= config.emotion_happy_min:
 		return "HAPPY"
 
-	if result.total_score > 0:
+	if result.total_score >= config.emotion_content_min:
 		return "CONTENT"
 
-	if result.total_score == 0:
+	if result.total_score >= config.emotion_neutral_min:
 		return "NEUTRAL"
 
 	return "UNHAPPY"
