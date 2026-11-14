@@ -52,8 +52,8 @@ func _ready() -> void:
 	print("LEVEL SELECT READY")
 
 	print(
-		"Levels in catalog: ",
-		LEVEL_CATALOG.get_level_count()
+		"Levels in list: ",
+		CombinedLevelList.get_levels().size()
 	)
 
 	print(
@@ -148,7 +148,6 @@ func _build_level_buttons() -> void:
 		child.queue_free()
 
 	for level: LevelData in CombinedLevelList.get_levels():
-
 		if level == null:
 			continue
 

@@ -1,0 +1,11 @@
+creature_id,category,status,friends,critical_enemies,meets_target
+alpakarakush,good,approved,2,1,1
+kumaiyk,good,proposed,2,2,1
+tulpar,good,proposed,2,1,1
+suu_eesi,neutral,needs_review,0,0,0
+doo,evil,proposed,4,1,1
+ui_eesi,neutral,proposed,0,0,0
+albarsty,evil,approved,4,2,1
+zheztyrnak,evil,approved,4,0,0
+ubyr,evil,proposed,4,0,0
+azhydaar,evil,approved,4,1,1

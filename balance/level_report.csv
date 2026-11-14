@@ -1,0 +1,4 @@
+level_id,host,seats,wrap_around,arrangements,unique,pass,pass_unique,best_total,worst_total,best_total_no_critical,min_critical,max_critical,uses_non_approved,result
+yurt_01,harmony_spirit,4,0,24,12,4,2,5,-9,5,0,2,1,ok
+yurt_02,harmony_spirit,5,0,120,60,24,12,13,-11,13,0,1,1,ok
+yurt_03,discord_spirit,5,0,120,60,24,12,13,-19,13,0,2,1,ok
