@@ -1,6 +1,6 @@
 # Spec: Balance loader + tester
 
-Status: **DRAFT — for owner review**. Owner decisions needed: §9.
+Status: **APPROVED** (owner decisions in §9: D-036..D-039).
 Author: Director, 2026-11-14. Implements D-026, D-027. Data contract: `docs/balance.md` §2–§5 (authoritative; this spec does not repeat it).
 Branch: `feature/balance-loader` from `dev`.
 
@@ -118,7 +118,7 @@ Also write `balance/roster_report.csv` (GDD checklist, D-032): per creature `fri
 | 7 | director | update docs |
 
 ## 9. Owner decisions needed
-1. **Level select:** (a) slice levels from CSV first, prototype levels after them; (b) only CSV levels, prototype levels only from the editor; (c) prototype only until the slice is ready (CSV levels reachable only via the tester). Recommendation: (a) — playable now, nothing removed.
-2. **Emotion thresholds** (E5): move to `config.csv` now (touches `seat_slot.gd`) or later. Recommendation: now — the numbers are already in `config.csv`; leaving them unused creates two sources of truth.
-3. **Reports in git:** commit `level_report.csv` / `roster_report.csv` (recommended: Critic and owner see balance changes in diffs) or git-ignore them.
-4. **Errors in CSV:** all-or-nothing (recommended, §3) or load what is valid.
+1. ~~Level select~~ — **decided D-039: (a)** CSV slice levels first (by `order`), then prototype levels; "next level" follows the same order (E6 is in scope).
+2. ~~Emotion thresholds~~ — **decided D-036: now** (E5 is in scope).
+3. ~~Reports in git~~ — **decided D-037: committed.**
+4. ~~Errors in CSV~~ — **D-038: all-or-nothing** (default).
