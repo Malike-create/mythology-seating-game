@@ -45,6 +45,12 @@ Format: `ID | date | decision | reason | decided by`.
 
 | D-035 | 2026-11-14 | One transliteration rule for all new ids (Cyrillic/Kyrgyz → ASCII, lowercase, words joined by `_`): а→a, б→b, в→v, г→g, д→d, е→e, ё→yo, ж→zh, з→z, и→i, й→i, к→k, л→l, м→m, н→n, ң→ng, о→o, ө→o, п→p, р→r, с→s, т→t, у→u, ү→u, ф→f, х→kh, ц→ts, ч→ch, ш→sh, щ→shch, ъ/ь→(dropped), ы→y, э→e, ю→yu, я→ya. Resolves D-028 pending ids: Кумайык → `kumaiyk`, Үй ээси → `ui_eesi` (trait ids `kumaiyk_gaze`, `ui_eesi_hearth`). Pre-existing ids keep their spelling (D-024); only `alpakarakush` deviates | Agents and developers can derive ids of new creatures themselves; renaming is free now because only the uncommitted draft balance table uses these ids | owner |
 
+| D-036 | 2026-11-14 | Emotion thresholds move to `balance/config.csv` now (spec E5, touches `seat_slot.gd` minimally) | One source of truth; numbers already in `config.csv` | owner |
+| D-037 | 2026-11-14 | Tester reports `balance/level_report.csv` and `balance/roster_report.csv` are committed to git | Balance changes visible in diffs for Critic and owner | owner |
+| D-038 | 2026-11-14 | On any error in `balance/` CSVs the game loads no roster content (all-or-nothing) and logs every error; prototype content still runs | Director default per spec §9.4 (recommended); owner may revisit | Director |
+
+| D-039 | 2026-11-14 | Level select shows the CSV slice levels (`yurt_*`, in `order`) first, then the prototype levels from `level_catalog.tres`. "Next level" follows the same combined order. Nothing is removed (D-023) | New levels playable now; removing prototype levels from the menu is a separate later decision | owner |
+
 ## Open questions
 - P1 (D-030): `hate` attitude, only together with a `yurt_01` rework.
 - Creature abilities (7 types, code-only mechanic): keep, change or drop?
