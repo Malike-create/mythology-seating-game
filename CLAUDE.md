@@ -85,7 +85,7 @@ Agent definitions live only on the owner's PC (`.claude/agents/`, excluded via `
 - Roles: developer, director, critic, game-designer, ui-ux-designer. Narrative designer is a **human**: agents write task briefs, the owner hands them over (D-016).
 - One component at a time. Commits go to branch `dev`. End with a structured handoff.
 - **An agent edits only its assigned files** (D-005).
-- Critic only finds problems, never fixes. Before review it runs the project: `"$GODOT_PATH" --headless --path . --quit`, looking for SCRIPT/PARSE ERROR (D-007).
+- Critic only finds problems, never fixes. Before review it runs the project headless (see "Run and test"), looking for SCRIPT/PARSE ERROR (D-007).
 - Argue with concrete facts (file, line, number). Every output ends with a concrete action or question.
 - Each agent may spawn at most 2 child agents.
 - Simple tasks skip the chain: direct command to Developer; Developer may fix obvious grammar errors in content files (D-010).
@@ -100,7 +100,11 @@ Agent definitions live only on the owner's PC (`.claude/agents/`, excluded via `
 
 ## Run and test
 - Open the project folder in Godot 4.7, press F5.
-- **Godot path is not configured on the owner's PC yet** (`GODOT_PATH` unset). Without it the Critic cannot run the project and must say so.
+- Godot on the owner's PC: **4.7.2 Mono**, `D:/Godot/`. For command-line runs use the console build:
+  - Re-import (after adding/renaming assets): `"D:/Godot/Godot_v4.7.2-stable_mono_win64_console.exe" --headless --path . --import`
+  - Check for errors: `"D:/Godot/Godot_v4.7.2-stable_mono_win64_console.exe" --headless --path . --quit 2>&1`
+  - Errors about missing `localization/*.translation` on a fresh checkout disappear after the first `--import` (those files are generated and git-ignored).
+- Every CSV that is not a translation (all of `balance/`) must have a `.import` file with `importer="keep"`, otherwise Godot imports it as a translation.
 - No automated tests. Manual test scenes in `scenes/tests/` (`HappinessTest.tscn`, `HostObjectiveTest.tscn`, `drag_drop_test.tscn`), run with F6.
 
 ## Known issues (existing code, not ours to fix unless we work there)
